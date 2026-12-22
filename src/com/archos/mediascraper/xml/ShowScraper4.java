@@ -731,7 +731,8 @@ public class ShowScraper4 extends BaseScraper2 {
             // full season is available (getAllEpisodes and season-only fetches above always
             // pull the whole season) and remap requestedEpisode to the equivalent absolute
             // TMDb episode number so the later allEpisodes.get(episodeKey) lookup succeeds.
-            if (fetchedFullSeason && !absoluteNumberingRemap && !tvEpisodes.isEmpty()) {
+            boolean tmdbNumbering = options != null && options.containsKey(Scraper.ITEM_REQUEST_TMDB_NUMBERING);
+            if (fetchedFullSeason && !absoluteNumberingRemap && !tmdbNumbering && !tvEpisodes.isEmpty()) {
                 TvEpisode firstEpisode = tvEpisodes.get(0);
                 if (firstEpisode.episode_number != null && firstEpisode.episode_number != 1) {
                     int absoluteEpisode = firstEpisode.episode_number + requestedEpisode - 1;

@@ -65,6 +65,8 @@ public class Scraper {
 
     public static final String ITEM_REQUEST_SEASON = "WantSeason";
     public static final String ITEM_REQUEST_EPISODE = "WantEpisode";
+    /** The requested season and episode are already numbered as online, never remap them */
+    public static final String ITEM_REQUEST_TMDB_NUMBERING = "TmdbNumbering";
 
     private final Context mContext;
     public Scraper(Context context) {

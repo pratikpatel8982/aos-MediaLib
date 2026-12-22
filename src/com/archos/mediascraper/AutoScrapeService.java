@@ -130,7 +130,8 @@ public class AutoScrapeService extends Service implements DefaultLifecycleObserv
             VideoStore.Video.VideoColumns.SCRAPER_VIDEO_ONLINE_ID,
             VideoStore.Video.VideoColumns.SCRAPER_E_SEASON,
             VideoStore.Video.VideoColumns.SCRAPER_E_EPISODE,
-            VideoStore.Video.VideoColumns.SCRAPER_S_NAME
+            VideoStore.Video.VideoColumns.SCRAPER_S_NAME,
+            VideoStore.Video.VideoColumns.SCRAPER_S_ONLINE_ID
     };
     private static final AtomicReference<Thread> sScrapeWorker = new AtomicReference<>();
     private boolean restartOnNextRound = false;
@@ -1011,7 +1012,11 @@ public class AutoScrapeService extends Service implements DefaultLifecycleObserv
                                         long season = cursor.getLong(cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_E_SEASON));
                                         long episode = cursor.getLong(cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_E_EPISODE));
                                         String showTitle = cursor.getString(cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_S_NAME));
+                                        // videoID is the episode's online id here, the lookup needs the show's
+                                        int showOnlineId = cursor.getInt(cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_S_ONLINE_ID));
                                         Bundle b = new Bundle();
+                                        // season and episode come from the database, not from the file name
+                                        b.putBoolean(Scraper.ITEM_REQUEST_TMDB_NUMBERING, true);
                                         b.putInt(Scraper.ITEM_REQUEST_BASIC_VIDEO, 1);
                                         b.putInt(Scraper.ITEM_REQUEST_SEASON, (int) season);
                                         b.putInt(Scraper.ITEM_REQUEST_EPISODE, (int) episode);
@@ -1023,8 +1028,8 @@ public class AutoScrapeService extends Service implements DefaultLifecycleObserv
                                             b.putBoolean(Scraper.ITEM_REQUEST_REFRESH_SHOW_METADATA, true);
                                         }
 
-                                        if (log.isTraceEnabled()) log.trace("startScraping: rescraping episode for tvId {}, season {}, episode {}", videoID, season, episode);
-                                        SearchResult searchResult = new SearchResult(SearchResult.tvshow, title, (int) videoID);
+                                        if (log.isTraceEnabled()) log.trace("startScraping: rescraping episode for tvId {}, season {}, episode {}", showOnlineId, season, episode);
+                                        SearchResult searchResult = new SearchResult(SearchResult.tvshow, title, showOnlineId);
                                         searchResult.setFile(fileUri);
                                         if (shouldRescrapAll && batchShowScraper == null) {
                                             batchShowScraper = new ShowScraper4(AutoScrapeService.this);
